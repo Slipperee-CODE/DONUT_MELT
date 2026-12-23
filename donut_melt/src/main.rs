@@ -1,4 +1,5 @@
 use donut_melt::melty_handler;
+#[cfg(test)]
 mod testing;
 mod testing2;
 

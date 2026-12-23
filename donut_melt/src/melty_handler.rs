@@ -19,6 +19,8 @@ use melty_drive::{DriveHandler, MeltyDriveHandler};
 
 use std::mem;
 
+// probably switch to using Box<dyn Any> for the functions so typing-checking isn't a pain
+// they should keep the same function signature tho, will downcast to that right before calling(?)
 trait Animatable<A, L, R, M> {
     fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, M>) -> bool>>;
 }

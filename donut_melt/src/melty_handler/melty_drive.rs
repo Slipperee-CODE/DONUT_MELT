@@ -25,10 +25,10 @@ pub trait DriveHandler: fmt::Debug{
 
     fn one_stick_tank(&mut self, right_x: f32, right_y: f32) {
         if right_x == 0.0 {
-            self.tank(right_x, right_x);
+            self.tank(right_y, right_y);
             return;
         }
-        // this negative sign might need to be moved to the second "right_y"
-        self.tank(-right_y, right_y);
+        // this negative sign might need to be moved to the second "right_x"
+        self.tank(-right_x, right_x);
     }
 }
