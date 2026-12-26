@@ -1,9 +1,13 @@
+mod melty_helper;
 mod melty_control;
 mod melty_led;
 mod melty_receiver;
 mod melty_accel;
 mod melty_drive;
 mod melty_motor;
+
+#[cfg(test)]
+mod testing;
 
 use melty_control::{ Mode, Controller };
 
@@ -21,8 +25,8 @@ use std::mem;
 
 // probably switch to using Box<dyn Any> for the functions so typing-checking isn't a pain
 // they should keep the same function signature tho, will downcast to that right before calling(?)
-trait Animatable<A, L, R, M> {
-    fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, M>) -> bool>>;
+trait Animatable<A, L, R, D> {
+    fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>>;
 }
 
 #[derive(Debug)]
@@ -65,17 +69,17 @@ impl MeltySettings {
 }
 
 // #[derive(Debug)]
-struct MeltyState<A, L, R, M> {
+struct MeltyState<A, L, R, D> {
     is_failsafed: bool,
     require_0_throttle: bool,
     rotation_start: f32,
     peak_rpm: u32,
     curr_controls: Option<Controller>,
     // TODO: curr_animations can't be printed because it's a list of functions, need to impl Debug manually for MeltyState 
-    curr_animations: Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, M>) -> bool>>,
+    curr_animations: Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>>,
 }
 
-impl<A, L, R, M> MeltyState<A, L, R, M> {
+impl<A, L, R, D> MeltyState<A, L, R, D> {
     const DEFAULT: Self = Self {
         is_failsafed: true,
         require_0_throttle: true,
@@ -87,13 +91,13 @@ impl<A, L, R, M> MeltyState<A, L, R, M> {
 }
 
 // #[derive(Debug)]
-pub struct MeltyHandler<A, L, R, M> {
+pub struct MeltyHandler<A, L, R, D> {
     accel_handler: A, 
     heading_led_handler: L,
     receiver_handler: R,
-    drive_handler: M,
+    drive_handler: D,
     melty_settings: MeltySettings,
-    melty_state: MeltyState<A, L, R, M>,
+    melty_state: MeltyState<A, L, R, D>,
 }
 
 impl MeltyHandler<AntAccelHandler<MeltyAccel>, DoubleLedHandler, MeltyReceiverHandler<UartReceiver>, MeltyDriveHandler<DShotMotor>> {
@@ -129,13 +133,12 @@ impl MeltyHandler<DebugAccelHandler, DebugLedHandler, MeltyReceiverHandler<Debug
     };
 }
 
-// I don't think this is supposed to work, how can a type be generically over itself???
-impl<A, L, R, M> MeltyHandler<A, L, R, M> 
+impl<A, L, R, D> MeltyHandler<A, L, R, D> 
 where 
-    A: AccelHandler + Animatable<A, L, R, M>, 
-    L: LedHandler + Animatable<A, L, R, M>, 
-    R: ReceiverHandler + Animatable<A, L, R, M>,
-    M: DriveHandler + Animatable<A, L, R, M>,
+    A: AccelHandler + Animatable<A, L, R, D>, 
+    L: LedHandler + Animatable<A, L, R, D>, 
+    R: ReceiverHandler + Animatable<A, L, R, D>,
+    D: DriveHandler + Animatable<A, L, R, D>,
 {
     fn setup(&mut self) {
         self.accel_handler.setup();
