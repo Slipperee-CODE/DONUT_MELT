@@ -1,3 +1,5 @@
+use crate::melty_handler::melty_drive::DriveHandler;
+
 use super::super::{MeltyHandler, Animatable, AccelHandler, LedHandler, ReceiverHandler, Motor};
 
 use super::Controller;
@@ -135,8 +137,8 @@ impl LedHandler for DebugLedHandler {
     }
 }
 
-impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, M: Motor> Animatable<A, L, R, M> for DebugLedHandler {
-    fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, M>) -> bool>> {
+impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, D: DriveHandler> Animatable<A, L, R, D> for DebugLedHandler {
+    fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>> {
         vec![]
     }
 }

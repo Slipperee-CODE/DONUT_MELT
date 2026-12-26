@@ -38,9 +38,9 @@ impl<M: Motor> DriveHandler for MeltyDriveHandler<M> {
     }
 }
 
-impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, M: Motor> Animatable<A, L, R, M> for MeltyDriveHandler<M> {
-    fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, M>) -> bool>> {
-        let drive = |melty_handler: &mut MeltyHandler<A, L, R, M>| {
+impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, D: DriveHandler, M: Motor> Animatable<A, L, R, D> for MeltyDriveHandler<M> {
+    fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>> {
+        let drive = |melty_handler: &mut MeltyHandler<A, L, R, D>| {
             match melty_handler.melty_state.curr_controls.take() {
                 Some(Controller { mode: Mode::MELTY, direction, left_x, left_y, right_x, right_y }) => {
                     melty_handler.accel_handler.shift_rpm_multiplier(right_x);
@@ -54,20 +54,20 @@ impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, M: Motor> Animatable<A,
 
                     match direction {
                         Direction::NORMAL => {
-                            self.melty(left_x, new_left_y, right_x, right_y);
+                            melty_handler.drive_handler.melty(left_x, new_left_y, right_x, right_y);
                         },
                         Direction::REVERSE => {
-                            self.melty(left_x, -new_left_y, right_x, right_y);
+                            melty_handler.drive_handler.melty(left_x, -new_left_y, right_x, right_y);
                         },
                     }
                 },
                 Some(Controller { mode: Mode::TANK, direction, left_x, left_y, right_x, right_y}) => {
                     match direction {
                         Direction::NORMAL => {
-                            self.one_stick_tank(right_x*melty_handler.melty_settings.tank_slowdown, right_y*melty_handler.melty_settings.tank_turning_slowdown);
+                            melty_handler.drive_handler.one_stick_tank(right_x*melty_handler.melty_settings.tank_slowdown, right_y*melty_handler.melty_settings.tank_turning_slowdown);
                         },
                         Direction::REVERSE => {
-                            self.one_stick_tank(-right_x*melty_handler.melty_settings.tank_slowdown, -right_y*melty_handler.melty_settings.tank_turning_slowdown);
+                            melty_handler.drive_handler.one_stick_tank(-right_x*melty_handler.melty_settings.tank_slowdown, -right_y*melty_handler.melty_settings.tank_turning_slowdown);
                         },
                     }
 
@@ -76,10 +76,10 @@ impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, M: Motor> Animatable<A,
                 Some(Controller { mode: Mode::FAST_TANK, direction, left_x, left_y, right_x, right_y }) => {
                     match direction {
                         Direction::NORMAL => {
-                            self.tank(left_y, right_y);
+                            melty_handler.drive_handler.tank(left_y, right_y);
                         },
                         Direction::REVERSE => {
-                            self.tank(-left_y, -right_y);
+                            melty_handler.drive_handler.tank(-left_y, -right_y);
                         },
                     }
 

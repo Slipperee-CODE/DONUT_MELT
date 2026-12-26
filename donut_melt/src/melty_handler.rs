@@ -1,4 +1,3 @@
-mod melty_helper;
 mod melty_control;
 mod melty_led;
 mod melty_receiver;
@@ -21,10 +20,8 @@ use melty_motor::{ PIO, DShot, Motor, DShotMotor, DebugMotor };
 
 use melty_drive::{DriveHandler, MeltyDriveHandler};
 
-use std::mem;
+use std::{mem, fmt};
 
-// probably switch to using Box<dyn Any> for the functions so typing-checking isn't a pain
-// they should keep the same function signature tho, will downcast to that right before calling(?)
 trait Animatable<A, L, R, D> {
     fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>>;
 }
@@ -68,15 +65,26 @@ impl MeltySettings {
     };
 }
 
-// #[derive(Debug)]
 struct MeltyState<A, L, R, D> {
     is_failsafed: bool,
     require_0_throttle: bool,
     rotation_start: f32,
     peak_rpm: u32,
     curr_controls: Option<Controller>,
-    // TODO: curr_animations can't be printed because it's a list of functions, need to impl Debug manually for MeltyState 
     curr_animations: Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>>,
+}
+
+impl<A, L, R, D> fmt::Debug for MeltyState<A, L, R, D> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MeltyState")
+            .field("is_failsafed", &self.is_failsafed)
+            .field("require_0_throttle", &self.require_0_throttle)
+            .field("rotation_start", &self.rotation_start)
+            .field("usernpeak_rpmame", &self.peak_rpm)
+            .field("curr_controls", &self.curr_controls)
+            .field("curr_animations length", &self.curr_animations.len())
+            .finish()
+    }
 }
 
 impl<A, L, R, D> MeltyState<A, L, R, D> {
@@ -90,7 +98,7 @@ impl<A, L, R, D> MeltyState<A, L, R, D> {
     };
 }
 
-// #[derive(Debug)]
+#[derive(Debug)]
 pub struct MeltyHandler<A, L, R, D> {
     accel_handler: A, 
     heading_led_handler: L,
@@ -152,12 +160,12 @@ where
     }
 
     fn when_failsafe_off(&mut self) {
+        self.melty_state.curr_controls = Some(self.receiver_handler.get_controls());
+
         self.melty_state.curr_animations.extend(self.accel_handler.gather_animations());
         self.melty_state.curr_animations.extend(self.heading_led_handler.gather_animations());
         self.melty_state.curr_animations.extend(self.receiver_handler.gather_animations());
         self.melty_state.curr_animations.extend(self.drive_handler.gather_animations());
-
-        self.melty_state.curr_controls = Some(self.receiver_handler.get_controls());
 
         let curr_animations = mem::take(&mut self.melty_state.curr_animations);
 
@@ -182,9 +190,9 @@ where
         self.heading_led_handler.blink(LedController::BURST_2);
     }
     
-    // pub fn debug(&self) {
-    //     println!("{:#?}", self);
-    // }
+    pub fn debug(&self) {
+        println!("{:#?}", self);
+    }
 
     pub fn handle(&mut self, is_flashing_motors: bool) {
         if is_flashing_motors {

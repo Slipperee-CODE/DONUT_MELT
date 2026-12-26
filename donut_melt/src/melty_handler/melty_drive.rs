@@ -32,3 +32,11 @@ pub trait DriveHandler: fmt::Debug{
         self.tank(-right_x, right_x);
     }
 }
+
+pub struct DriveSequence;
+
+impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, D: DriveHandler> DriveSequence {
+    pub fn functionify(drive_sequence: Vec<(f32, Controller)>) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>> {
+        
+    }
+}

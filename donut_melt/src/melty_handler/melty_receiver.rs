@@ -20,6 +20,8 @@ pub enum Channel {
     SWITCH_F,
     KNOB_S1,
     KNOB_S2,
+    BUTTON_A, // PROB NEED TO FIX THESE
+    BUTTON_D, // PROB NEED TO FIX THESE
 }
 
 impl Channel {

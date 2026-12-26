@@ -1,3 +1,5 @@
+use crate::melty_handler::melty_drive::DriveHandler;
+
 use super::super::{MeltyHandler, Animatable, AccelHandler, LedHandler, ReceiverHandler, Motor};
 
 use super::Receiver;
@@ -88,8 +90,20 @@ impl<R: Receiver> ReceiverHandler for MeltyReceiverHandler<R> {
 
 }
 
-impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, M: Motor> Animatable<A, L, R, M> for MeltyReceiverHandler<R> {
-    fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, M>) -> bool>> {
-        vec![]
+impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, D: DriveHandler, RX: Receiver> Animatable<A, L, R, D> for MeltyReceiverHandler<RX> {
+    fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>> {
+        let unstick_macro = |melty_handler: &mut MeltyHandler<A, L, R, D>| {
+            melty_handler.melty_state.curr_animations.push(Box::new(|melty_handler: &mut MeltyHandler<A, L, R, D>| {false}));           
+            false
+        };
+        
+        match self.get_channel_as_switch(Channel::BUTTON_A) {
+            SwitchState::HIGH => {
+                vec![Box::new(unstick_macro)]
+            }
+            _ => {
+                vec![]
+            }
+        }
     }
 }
