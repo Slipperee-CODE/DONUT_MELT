@@ -100,7 +100,7 @@ impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, D: DriveHandler, RX: Re
         match self.get_channel_as_switch(Channel::BUTTON_A) {
             SwitchState::HIGH => {
                 vec![Box::new(unstick_macro)]
-            }
+            },
             _ => {
                 vec![]
             }
