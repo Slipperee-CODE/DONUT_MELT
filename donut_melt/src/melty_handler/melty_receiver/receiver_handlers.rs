@@ -5,6 +5,8 @@ use super::super::{MeltyHandler, Animatable, AccelHandler, LedHandler, ReceiverH
 use super::Receiver;
 use super::{Channel, TelemetryPacket, SwitchState, Mode, Direction, Controller};
 
+use std::time::{Duration, Instant};
+
 #[derive(Debug)]
 pub struct MeltyReceiverHandler<R> {
     receiver: R,
@@ -92,14 +94,30 @@ impl<R: Receiver> ReceiverHandler for MeltyReceiverHandler<R> {
 
 impl<A: AccelHandler, L: LedHandler, R: ReceiverHandler, D: DriveHandler, RX: Receiver> Animatable<A, L, R, D> for MeltyReceiverHandler<RX> {
     fn gather_animations(&mut self) -> Vec<Box<dyn FnMut(&mut MeltyHandler<A, L, R, D>) -> bool>> {
-        let unstick_macro = |melty_handler: &mut MeltyHandler<A, L, R, D>| {
-            melty_handler.melty_state.curr_animations.push(Box::new(|melty_handler: &mut MeltyHandler<A, L, R, D>| {false}));           
-            false
+        let data = || {
+            let mut idx: usize = 0;
+            let mut start_time = Instant::now();
+            let instructions: Vec<(Duration, Controller)> = vec![
+                (Duration::from_secs_f32(1.0), Controller::new(Mode::FAST_TANK, Direction::NORMAL, 1.0, 1.0, 1.0, 1.0)),
+                (Duration::from_secs_f32(2.0), Controller::new(Mode::FAST_TANK, Direction::NORMAL, 0.0, 0.0, 0.0, 0.0)),
+                (Duration::from_secs_f32(3.0), Controller::new(Mode::FAST_TANK, Direction::NORMAL, 0.5, 0.5, 0.5, 0.5)),
+            ];  
+            let unstick_macro = |melty_handler: &mut MeltyHandler<A, L, R, D>| -> bool {
+                if idx >= instructions.len() {
+                    return false;
+                }
+                if start_time.elapsed() > instructions[idx].0 {
+                    idx += 1
+                }
+                melty_handler.melty_state.curr_controls = Some(instructions[idx].1.clone());
+                return true;
+            };
+            return unstick_macro
         };
         
         match self.get_channel_as_switch(Channel::BUTTON_A) {
             SwitchState::HIGH => {
-                vec![Box::new(unstick_macro)]
+                vec![Box::new(data())]
             },
             _ => {
                 vec![]

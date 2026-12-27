@@ -153,6 +153,10 @@ where
         self.heading_led_handler.setup();
         self.receiver_handler.setup();
         self.drive_handler.setup();
+
+        // gather a list of functions and keep running them until all have returned false
+
+        // start watchdog
     }
 
     fn always(&self) {
