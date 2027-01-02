@@ -1,9 +1,9 @@
 ## Hello there and welcome to DONUT_MELT!
-This is a WIP repo that will eventually contain a fully fledge hardware-agnostic melty brain software!
+This is a WIP repo that will eventually contain a fully fledged, hardware-agnostic melty brain software!
 
 For now, here are some photos and links to videos of previous versions of Donut of Doom, the 1lb PLANT melty brain that runs the C version of DONUT_MELT.
 
-Here are some matches from Berkeley Bot Bash 2026  
+Here are some matches from Berkeley Bot Bash 2026! 
 [Donut of Doom vs. Elia](https://www.youtube.com/watch?v=urRS_H-3zx0)  
 [Donut of Doom vs. Zica](https://www.youtube.com/watch?v=s7dslklJbyw)  
 [Donut of Doom vs. King Cobra](https://www.youtube.com/watch?v=FZXLn6lfBFI)  
