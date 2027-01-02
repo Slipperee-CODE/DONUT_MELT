@@ -1,4 +1,4 @@
-## Hello there and welcome to DONUT_MELT!
+## Hello There and Welcome to DONUT_MELT!
 This is a WIP repo that will eventually contain a fully fledged, hardware-agnostic melty brain software!
 
 For now, here are some photos and links to videos of previous versions of Donut of Doom, the 1lb PLANT melty brain that runs the C version of DONUT_MELT.
